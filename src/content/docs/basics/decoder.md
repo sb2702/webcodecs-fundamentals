@@ -99,6 +99,12 @@ const decoderConfig = demuxer.getVideoDecoderConfig();
 
 
 
+### Check the configuration with a real frame
+
+A positive result from `VideoDecoder.isConfigSupported()` tells you the browser accepts a configuration. Use a separate test decoder and a known key chunk to check that the sample actually produces a frame. Pass the configuration for that sample, observe both the output and error callbacks, and close the frame after inspection. If startup depends on the check, give it a deadline so you can choose another rendering path.
+
+For example, while testing [Cloudbrowser's in-browser desktop viewer](https://cloudbrowser.tv/browser-in-browser), the [noVNC H.264 probe](https://github.com/novnc/noVNC/blob/6f686ebc7c14b6009119d492778a7193d5f19c3d/core/util/browser.js#L110-L180) reported support with a 1920 × 1080 decoder configuration. Chrome 158 on macOS then returned `EncodingError` on the embedded key chunk, with no output frame. Changing only the configured width and height to 16 × 16 produced one frame with a 16 × 16 display size. The same original sample and configuration produced a frame in the Firefox and WebKit builds bundled with Playwright. Treat the result as a check of that sample on that browser build.
+
 ### Rube Goldberg Machine
 
 When building a decoding pipeline, the first thing to keep in mind is that decoding isn't just some async process. You can't just decode individual chunks and await for the results.
